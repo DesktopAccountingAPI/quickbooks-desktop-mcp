@@ -58,7 +58,7 @@ export const SIGN_IN_MAX_BATCH = 20;
  * callers, so one batch takes at most four of them.
  */
 export const SIGN_IN_API_CONCURRENCY = 4;
-// No CORS headers: MCP clients are desktop apps, command-line tools and
+// No CORS headers (security review F9): MCP clients are desktop apps, command-line tools and
 // servers, which do not need them. Web pages cannot call this server from a browser, matching the
 // API, which accepts browser requests only from the docs "Try it" panel (apps/api/src/cors.ts), so
 // a secret key never has a reason to sit in frontend code.
