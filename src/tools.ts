@@ -85,7 +85,7 @@ const END_USER_ID = { type: 'string', pattern: '^eu_[0-9a-hjkmnp-tv-z]{26}$', de
 const IDEMPOTENCY_KEY = { type: 'string', minLength: 1, maxLength: 255, description: 'Writes only. Leave empty to get a fresh key. To retry a write whose outcome is unknown, send the key from the earlier attempt: the API then attaches to or replays the original instead of writing twice.' };
 const FIELDS = { type: 'array', items: { type: 'string' }, description: 'Optional: keep only these fields (dot paths such as "id", "customer.fullName", "lines.amount") of the returned object, or of each item of a list. Use it to keep large results small.' };
 const RESERVED = new Set(['end_user_id', 'idempotency_key', 'fields', 'body']);
-/** Review SA-04: the continuation argument of a QuickBooks list that has no cursor parameter of its own. */
+/** The continuation argument of a QuickBooks list that has no cursor parameter of its own. */
 const CONTINUATION = { type: 'string', description: 'Only to get the rest of a page this tool returned in parts: pass the nextCursor from that result (it starts with mcp1.).' };
 
 const text = (t: string, isError = false): ToolResult => ({ content: [{ type: 'text', text: t }], ...(isError ? { isError: true } : {}) });
@@ -104,7 +104,7 @@ export function untrusted(data: string): string {
 }
 
 /**
- * Destructive tools come from the contract's `x-daapi-effect` (gap G4): deletes, voids, merges,
+ * Destructive tools come from the contract's `x-daapi-effect`: deletes, voids, merges,
  * passthrough (arbitrary qbXML), a company file identity reset and a secret rotation. Creates,
  * updates, custom field values and cleared status are not destructive.
  */
@@ -119,7 +119,7 @@ const SCOPE_PROBE_PATH = '/v1/webhook-endpoints/whe_00000000000000000000000000';
 const END_USER_PAGES = 10;
 
 /**
- * Review R2-05: the rest of a QuickBooks list page the output budget cut. The page is the stored
+ * The rest of a QuickBooks list page the output budget cut. The page is the stored
  * result of its request (requests.retrieve), so the continuation is exact and needs no server
  * state: `mcp1.` + base64url of {"r": request ID, "o": index of the first row not yet returned}.
  * It never reaches the API as a cursor; the API's own nextCursor is returned with the page's last rows.
@@ -469,7 +469,7 @@ export class Tools {
       if (!cursor) break;
     }
     const note = this.opts.endUserId ? ` Default end user for this connection: ${this.opts.endUserId}.` : '';
-    // Review R2-05: one call reads at most 1,000 end users; say so instead of a silent short answer.
+    // One call reads at most 1,000 end users; say so instead of a silent short answer.
     const read = (END_USER_PAGES * 100).toLocaleString('en-US');
     const which = typeof args.cursor === 'string' && args.cursor ? 'the next' : 'the first';
     const more = !cursor
@@ -499,7 +499,7 @@ export class Tools {
     const known = new Set([...e.pathParams.map((p) => p.name), ...e.queryParams.map((p) => p.name), ...(e.body ? ['body'] : [])]);
     const unknown = Object.keys(args).filter((k) => !known.has(k));
     if (unknown.length) return text(`Unknown argument${unknown.length > 1 ? 's' : ''} for ${e.name}: ${unknown.join(', ')}. ${e.body && unknown.length ? 'Put request body fields under `body`. ' : ''}Call get_api_endpoint_schema for the accepted arguments.`, true);
-    // Required query parameters are checked here like path parameters (gap G4): confirm on deletes
+    // Required query parameters are checked here like path parameters: confirm on deletes
     // and merges, ownerId on a custom field definition delete. Booleans go out as "true"/"false"; the
     // strings "true" and "false" are accepted too, anything else is refused before the call.
     for (const p of e.queryParams) {
@@ -544,7 +544,7 @@ export class Tools {
       const meta = [`${e.method} ${e.path} -> ${r.status}`, requestId ? `requestId ${requestId}` : '', idempotencyKey ? `idempotency_key ${idempotencyKey}` : '', r.headers.get('Daapi-Idempotent-Replayed') === 'true' ? 'replayed the original result (no second write)' : ''].filter(Boolean).join('; ');
       const max = this.opts.maxResultChars ?? 80_000;
       const page = listPage(result);
-      // Review SA-05: a stored request whose result is a QuickBooks list page (requests.retrieve,
+      // A stored request whose result is a QuickBooks list page (requests.retrieve,
       // the next step after a 504) comes in parts like the list itself; its rest continues through
       // the list operation, from the same stored result.
       const stored = e.name === 'requests.retrieve' ? (r.json as { id?: unknown; endUserId?: unknown; operationId?: unknown } | undefined) : undefined;
@@ -555,7 +555,7 @@ export class Tools {
         return this.pagePart(listOp, meta, nested, 0, stored!.id as string, {}, endUserId, (part) => ({ ...(result as object), result: part }));
       }
       if (page && JSON.stringify(result).length > max) {
-        // Review R2-05: never return a cut page beside a cursor that skips its missing rows.
+        // Never return a cut page beside a cursor that skips its missing rows.
         // A QuickBooks page continues from its stored result in the request log.
         if (e.method === 'GET' && e.path.startsWith('/v1/quickbooks-desktop/') && requestId) return this.pagePart(e, meta, page, 0, requestId, control, e.endUser ? endUser : undefined);
         // A platform page (keyset cursor, reusable) is read again with as many rows as fit, so the
@@ -610,7 +610,7 @@ export class Tools {
     const longest = pageToken(requestId, total);
     const n = rowsThatFit(rows.length, (k) => JSON.stringify(wrap({ ...page, data: rows.slice(0, k), nextCursor: longest, hasMore: true })), max);
     if (start + n >= total) {
-      // Review SB-02: this part ends at the page's last row (one row larger than the budget is still
+      // This part ends at the page's last row (one row larger than the budget is still
       // returned whole), so it carries the API's own nextCursor and hasMore, never a token past the end.
       const end = page.nextCursor ? 'Pass nextCursor for the next page of the list.' : 'The list has no further pages.';
       return text(
@@ -700,7 +700,7 @@ export class Tools {
     const guidance: string[] = [];
     const outcome = err.outcome;
     // The request that keeps running is details.requestId (504 QBD_REQUEST_TIMEOUT, 502 outcome unknown); the
-    // error's own requestId is this HTTP call, which for a lost submit identifies nothing (Fable F-19).
+    // error's own requestId is this HTTP call, which for a lost submit identifies nothing.
     const details = (err.details ?? {}) as Record<string, unknown>;
     const pendingId = typeof details.requestId === 'string' ? details.requestId : null;
     const retrieve = (id: string, wait: boolean) => `invoke_api_endpoint endpoint "requests.retrieve" with args {"id": "${id}"${wait ? ', "waitSeconds": 60' : ''}}`;
@@ -721,14 +721,14 @@ export class Tools {
       const wait = after ? ` Wait ${after} seconds first (Retry-After).` : '';
       guidance.push(e?.write && idempotencyKey ? `Retryable: repeat with idempotency_key "${idempotencyKey}".${wait}` : `Retryable: try again shortly.${wait}`);
     }
-    // Gap G3 item 7: a deletion QuickBooks refuses because other records use the object never succeeds on a retry.
+    // A deletion QuickBooks refuses because other records use the object never succeeds on a retry.
     if (err.code === 'QBD_OBJECT_IN_USE' && err.retryable !== true)
       guidance.push('Do not retry this call: other QuickBooks records still use this object. Change or remove those records first, or deactivate the object (isActive: false) instead of deleting it.');
     if (err.code === 'END_USER_ID_MISSING' || err.code === 'RESOURCE_MISSING') guidance.push('Check end_user_id and IDs with list_end_users or a list operation.');
     const keep = ['type', 'code', 'message', 'userFacingMessage', 'cause', 'fixes', 'outcome', 'retryable', 'param', 'details', 'requestId', 'docsUrl', 'integrationCode'];
     const slim: Record<string, unknown> = { httpStatus: r.status };
     // `cause` and `fixes` are fixed catalog text (never caller or QuickBooks data), so they go outside
-    // the envelope whose preamble says not to follow instructions in it (Fable re-review F-19).
+    // the envelope whose preamble says not to follow instructions in it.
     for (const k of keep) if (k !== 'cause' && k !== 'fixes' && err[k] !== undefined && err[k] !== null && !(k === 'details' && Object.keys(err[k] as object).length === 0)) slim[k] = err[k];
     const catalog: string[] = [];
     if (typeof err.code === 'string') catalog.push(`Error ${err.code}${typeof err.type === 'string' ? ` (${err.type})` : ''}.`);
