@@ -320,7 +320,7 @@
    "tag": "Auth sessions",
    "group": "Platform",
    "summary": "Create an auth session",
-   "description": "Creates a time-limited link to the hosted setup flow, where the end user connects their QuickBooks Desktop company file through the QuickBooks Web Connector. Create a new auth session each time you show the link; each one expires after `linkExpiryMins`.",
+   "description": "Creates a time-limited link to the hosted setup flow, where the end user connects their QuickBooks Desktop company file through the QuickBooks Web Connector. Create a new auth session each time you show the link. Each one expires if it is not opened within `linkExpiryMins`; once opened, it stays usable for at least 24 hours.",
    "write": true,
    "endUser": false,
    "idempotent": true,
@@ -26235,7 +26235,7 @@
      "minimum": 15,
      "maximum": 10080,
      "default": 30,
-     "description": "Minutes until `authFlowUrl` expires, 15–10080 (7 days). Default 30.",
+     "description": "Minutes the end user has to open `authFlowUrl`, 15–10080 (7 days). Default 30. Opening it keeps it usable for at least 24 hours, so a setup in progress does not expire.",
      "example": 30
     },
     "redirectUrl": {

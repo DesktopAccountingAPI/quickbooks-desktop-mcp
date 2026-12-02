@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.12.3 (2026-12-02)
+
+- Documentation only, no behavior change: the auth session tool descriptions of the link expiry and the expiry time say that opening a setup link keeps it usable for at least 24 hours, so a setup in progress does not expire. See the API changelog.
+
 ## 0.12.2 (2026-11-24)
 
 - Released in lockstep with the other Desktop Accounting API packages; no entries for this package.
