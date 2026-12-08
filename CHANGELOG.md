@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.12.5 (2026-12-08)
+
+- The `invoke_api_endpoint` description says to send the same `limit` with `cursor`: the cursor does not remember the page size, and a page without `limit` holds up to 150 records.
+
 ## 0.12.4 (2026-12-08)
 
 - On a read-only connection (the `/read-only` URL, a Read-only sign-in, `--read-only`, or a read-only key), `invoke_api_endpoint` is annotated `readOnlyHint: true`: writes are hidden and refused there, and clients that run read-only tools without asking, such as `codex exec`, can call it. On a read and write connection it stays `readOnlyHint: false`.

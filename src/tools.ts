@@ -286,7 +286,7 @@ export class Tools {
         name: 'invoke_api_endpoint',
         title: 'Invoke API endpoint',
         description:
-          'Calls one Desktop Accounting API operation and returns its JSON result. Operations under /v1/quickbooks-desktop/ run against the end user\'s live QuickBooks Desktop company file through the Web Connector, so QuickBooks must be open on that computer. Writes create, change, delete or void real accounting records: confirm with the user before every write. Lists return one page; pass `cursor` from `nextCursor` for the next. A page too large for one result comes in parts: its `nextCursor` first returns the rest of that page. Never repeat a write whose outcome is unknown with a new idempotency key.',
+          'Calls one Desktop Accounting API operation and returns its JSON result. Operations under /v1/quickbooks-desktop/ run against the end user\'s live QuickBooks Desktop company file through the Web Connector, so QuickBooks must be open on that computer. Writes create, change, delete or void real accounting records: confirm with the user before every write. Lists return one page; pass `cursor` from `nextCursor` with the same `limit` for the next (without `limit` a page holds up to 150). A page too large for one result comes in parts: its `nextCursor` first returns the rest of that page. Never repeat a write whose outcome is unknown with a new idempotency key.',
         inputSchema: {
           type: 'object',
           properties: {
