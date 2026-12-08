@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.12.4 (2026-12-08)
+
+- On a read-only connection (the `/read-only` URL, a Read-only sign-in, `--read-only`, or a read-only key), `invoke_api_endpoint` is annotated `readOnlyHint: true`: writes are hidden and refused there, and clients that run read-only tools without asking, such as `codex exec`, can call it. On a read and write connection it stays `readOnlyHint: false`.
+
 ## 0.12.3 (2026-12-02)
 
 - Documentation only, no behavior change: the auth session tool descriptions of the link expiry and the expiry time say that opening a setup link keeps it usable for at least 24 hours, so a setup in progress does not expire. See the API changelog.

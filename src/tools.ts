@@ -299,7 +299,7 @@ export class Tools {
           required: ['endpoint'],
           additionalProperties: false,
         },
-        annotations: { title: 'Invoke API endpoint', readOnlyHint: false, destructiveHint: !this.opts.readOnly, idempotentHint: false, openWorldHint: true },
+        annotations: { title: 'Invoke API endpoint', readOnlyHint: this.opts.readOnly === true, destructiveHint: !this.opts.readOnly, idempotentHint: false, openWorldHint: true },
       },
       {
         name: 'search_docs',
