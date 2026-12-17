@@ -6,7 +6,7 @@ Connect an AI client with a read-only key to inspect a company's QuickBooks reco
 - Writes carry an idempotency key and are never retried blindly. Read-only keys are enforced by the API itself.
 - Runs over stdio with Node.js 20 or later on Windows, macOS and Linux, with no runtime dependencies.
 
-The current version is **0.12.5**. [MCP guide](https://www.desktopaccountingapi.com/docs/guides/mcp/) · [Documentation](https://www.desktopaccountingapi.com/docs/) · [Changelog](CHANGELOG.md) · [Status](https://status.desktopaccountingapi.com)
+The current version is **1.0.0**. [MCP guide](https://www.desktopaccountingapi.com/docs/guides/mcp/) · [Documentation](https://www.desktopaccountingapi.com/docs/) · [Changelog](CHANGELOG.md) · [Status](https://status.desktopaccountingapi.com)
 
 ## Hosted server or local package
 
@@ -22,7 +22,7 @@ Both expose the same tools and call the same API with your secret key:
 ## Before you start
 
 - Create a secret key in the [dashboard](https://www.desktopaccountingapi.com/dashboard) under **API keys**. Use a separate key per person or tool, so you can revoke one without affecting the rest. For tools that should only look things up, choose **Read-only** (see [Read-only access](#read-only-access)). Test projects issue `sk_test_...` keys, production projects `sk_live_...` keys.
-- Connect at least one end user's QuickBooks Desktop company file. The Web Connector must be running on the connected Windows computer. QuickBooks can stay closed if the Admin granted access when QuickBooks is not running; otherwise leave the connected company file open. See [How the Web Connector opens QuickBooks](https://www.desktopaccountingapi.com/docs/help/guides/no-company-open/).
+- In a test project, use Sample company without Windows setup. For your own file, connect QuickBooks Desktop and leave Web Connector running. QuickBooks can stay closed if the Admin granted access when QuickBooks is not running; otherwise leave the connected company file open. See [How the Web Connector opens QuickBooks](https://www.desktopaccountingapi.com/docs/help/guides/no-company-open/).
 
 Replace `sk_live_...` below with your key. Keep it in your client's configuration only, never in shared documents, chat or a repository.
 
@@ -34,7 +34,7 @@ Confirm that write operations are absent from the tool list. A direct write with
 
 ## Verify it works
 
-Ask the agent: "List my QuickBooks Desktop end users and show the 5 most recent invoices for the first one." If it returns real data from the company file, you are set up. The key is checked when the agent first requests data, so a "connected" indicator alone does not prove the key works.
+In your test project, ask "List five customers from Sample company." If you use your own file, name it instead. A result confirms access. The key is checked when the agent first requests data, so a "connected" indicator alone does not prove the key works.
 
 ## Setup
 
@@ -67,14 +67,14 @@ Open **Settings > Developer > Edit Config** (`claude_desktop_config.json`) and a
   "mcpServers": {
     "quickbooks-desktop": {
       "command": "npx",
-      "args": ["-y", "@desktopaccountingapi/quickbooks-desktop-mcp@0.12.5"],
+      "args": ["-y", "@desktopaccountingapi/quickbooks-desktop-mcp@1.0.0"],
       "env": { "DAAPI_SECRET_KEY": "sk_live_..." }
     }
   }
 }
 ```
 
-Keep your existing server definitions. Insert a new `quickbooks-desktop` property under `mcpServers`, using the object shown above, then restart Claude Desktop to load the updated configuration. Drop `@0.12.5` from the package name to always run the latest version.
+Keep your existing server definitions. Insert a new `quickbooks-desktop` property under `mcpServers`, using the object shown above, then restart Claude Desktop to load the updated configuration. Drop `@1.0.0` from the package name to always run the latest version.
 
 
 #### Claude Code
@@ -153,10 +153,10 @@ With `--resources`, each operation of those resources also becomes its own tool,
 ## Writes and safety
 
 - By default the agent can read and write. The server instructs agents to describe each write and get your confirmation first.
-- Every write carries an `Idempotency-Key`, and the result shows it. Within the key's seven-day retention period, a completed or uncertain call is not sent again with the same key. After expiry, verify the earlier outcome before retrying old work.
-- Nothing is retried automatically. When a write's outcome is unknown, the result tells the agent not to resend it and how to check the request instead.
+- MCP sends an `Idempotency-Key` on writes. For an allowed retry within seven days, use the original key with identical input.
+- Never resend a pending or unknown write. MCP does not retry writes automatically.
 - Errors include the `userFacingMessage` and `fixes` from the [error catalog](https://www.desktopaccountingapi.com/docs/errors/), so the agent can tell you what to do.
-- Every call appears in the dashboard's request log, like any other API call.
+- Find queued QuickBooks requests in the dashboard's request log. Keep the request ID from any error.
 - Tool annotations come from the API contract (`x-daapi-effect`, `x-daapi-idempotent`): deletes, voids, merges, passthrough, a company file identity reset and a secret rotation are `destructiveHint: true`; creates, updates, custom field values and cleared status are not. Your MCP client decides how to use the hints; keep approval enabled for write tools. `idempotentHint` is true for reads and for writes that only set a state (disabling or enabling a connection, canceling a queued request, a transaction's cleared status).
 
 ### Deletes, merges and custom fields
@@ -191,12 +191,12 @@ Clients send their own secret key as `Authorization: Bearer sk_...`; the server 
 - **"No secret key reached the MCP server".** `DAAPI_SECRET_KEY` (or the `Authorization` header for the hosted server) is missing or not passed through.
 - **"The secret key ... is malformed".** The key was cut off or mistyped. Copy it again from the dashboard.
 - **`API_KEY_INVALID`.** The key is unknown or was revoked. The message shows only the key's last four characters.
-- **Requests fail with a QuickBooks error.** QuickBooks must be open on the end user's computer and the Web Connector must be running. See [troubleshooting](https://www.desktopaccountingapi.com/docs/troubleshooting/).
+- **Requests fail with a QuickBooks error.** For a connected Windows file, leave Web Connector running. With unattended access, it opens QuickBooks for you. Otherwise, leave the company file open. See [troubleshooting](https://www.desktopaccountingapi.com/docs/troubleshooting/).
 
 ## Versioning and changelog
 
-- The package follows [semantic versioning](https://semver.org/) and is released together with the [Node.js](https://github.com/DesktopAccountingAPI/quickbooks-desktop-node), [Python](https://github.com/DesktopAccountingAPI/quickbooks-desktop-python), [.NET](https://github.com/DesktopAccountingAPI/quickbooks-desktop-dotnet) and [Java](https://github.com/DesktopAccountingAPI/quickbooks-desktop-java) SDKs, with the same version number. Before 1.0, a minor version may contain breaking changes; they are marked Breaking in the [CHANGELOG](https://github.com/DesktopAccountingAPI/quickbooks-desktop-mcp/blob/main/CHANGELOG.md).
-- It is generated from the Desktop Accounting API contract (sha256 `8f752ea41eb0...` for this release) by the same pipeline as the SDKs.
+- The package follows [semantic versioning](https://semver.org/) and is released together with the [Node.js](https://github.com/DesktopAccountingAPI/quickbooks-desktop-node), [Python](https://github.com/DesktopAccountingAPI/quickbooks-desktop-python), [.NET](https://github.com/DesktopAccountingAPI/quickbooks-desktop-dotnet) and [Java](https://github.com/DesktopAccountingAPI/quickbooks-desktop-java) SDKs, with the same version number. From 1.0.0, a breaking change needs a new major version. Before 1.0, a minor version could contain breaking changes; they are marked Breaking in the [CHANGELOG](https://github.com/DesktopAccountingAPI/quickbooks-desktop-mcp/blob/main/CHANGELOG.md).
+- It is generated from the Desktop Accounting API contract (sha256 `ee48454ea5d5...` for this release) by the same pipeline as the SDKs.
 - Every release is listed in [CHANGELOG.md](CHANGELOG.md) and tagged `v<version>` on GitHub.
 
 ## Support

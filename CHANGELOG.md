@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 1.0.0 (2026-12-17)
+
+- First stable release. From 1.0.0, a breaking change needs a new major version (README: versioning).
+- **Breaking:** `request.outcome_resolved` is removed from the webhook endpoint event types; it could not fire.
+- The request status description says that a write whose submission was not confirmed shows `outcome_unknown` and changes only when the connection confirms the request; it no longer becomes `failed` because the connection has no record of it. API responses no longer carry `recovered` or `recoveredObjectId`, the waiting reason `write_recovery_pending` is now `earlier_write_unknown`, and the error code `QBD_COMPANY_FILE_MISMATCH` is removed. See the API changelog.
+- `search_docs` returns the documentation section that answers the question, titled "Page > Heading", and ranks long pages by how relevant they are, not by how often they repeat common words.
+- The server instructions and the `invoke_api_endpoint` description no longer say QuickBooks must be open: with unattended access the Web Connector opens it. README: the verification prompt asks for five customers from the named file, and the troubleshooting entry says when to leave the company file open.
+- No tool text or result tells the agent to resend a pending or unknown write. The `idempotency_key` argument says to omit it for a new key and pass the original key with identical input only for an allowed retry within seven days. A lost response says to check the request log and verify the outcome, because a repeat can apply the write if the first attempt never arrived. Pending and unknown results say "Do not resend" and keep the key for reference. `invoke_api_endpoint` notes that Sample company is simulated, and the README lets a test project start with Sample company without Windows setup.
+- An unknown write outcome no longer says the API will not find out; without a request ID it points at `requests.list`. A failed or non-JSON write response says not to resend, and to check the request log for a QuickBooks write or the affected resource for a platform change. README: one key rule (the original key with identical input, only for an allowed retry within seven days), never resend a pending or unknown write, and the request log lists queued QuickBooks requests.
+- A write refused because a record is in use no longer says other records use the object. With an `idempotency_key` it is handled before any retry guidance, whatever its `retryable` flag: for a single write, while the key is retained in the same scope, the original key replays the refusal; for a batch or passthrough set the key covers the entire request. Check the request and the record before deciding on a new operation.
+- A record lock on the API's own check read before a write (`details.helperRequestId`) no longer gets the keyed replay guidance, and its error text leaves out the catalog's replay rule: this check failed before this attempt submitted the write, so the guidance says to check any earlier request and the record in QuickBooks, because a repeat could run the write, and to get confirmation before any write.
+
 ## 0.12.5 (2026-12-08)
 
 - The `invoke_api_endpoint` description says to send the same `limit` with `cursor`: the cursor does not remember the page size, and a page without `limit` holds up to 150 records.

@@ -94,7 +94,7 @@ test("stdio server with the official MCP client", async (t) => {
       assert.ok(isError(res));
       assert.equal(seen.length, before + 1, "sent once");
       assert.equal(seen.at(-1)!.headers["idempotency-key"], "k-1");
-      assert.match(text(res), /Do not send it again with a new idempotency key/);
+      assert.match(text(res), /outcome is unknown\. Do not resend/);
       assert.match(text(res), /idempotency_key "k-1"/);
       await client.close();
     });
